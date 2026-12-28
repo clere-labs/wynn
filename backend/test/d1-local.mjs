@@ -5,7 +5,9 @@ import {readFileSync} from "node:fs";
 export class LocalD1 {
   constructor(file=":memory:") {
     this.db=new DatabaseSync(file);
-    this.db.exec(readFileSync(new URL("../migrations/0001_init.sql",import.meta.url),"utf8"));
+    for (const file of ["0001_init.sql","0002_minecraft.sql"]) {
+      this.db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+    }
   }
   prepare(sql) { return new Statement(this.db,sql); }
   async batch(statements) {

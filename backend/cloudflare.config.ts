@@ -15,8 +15,8 @@ export default defineConfig({
     },
     env: {
       DB: bindings.d1({ id: "70cadb79-a5de-4caa-a5c8-2b905128f0ed", name: "clere-wynn" }),
-      GUILD_LABEL: bindings.text("Guild"),
-      STATS_PUBLIC: bindings.text("false"),
+      GUILD_LABEL: bindings.text("Jasmine Dragon"),
+      STATS_PUBLIC: bindings.text("true"),
       ADMIN_TOKEN: bindings.secret(),
       VIEWER_TOKEN: bindings.secret(),
       DISCORD_WEBHOOK_URL: bindings.secret(),

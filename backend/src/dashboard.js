@@ -1,66 +1,326 @@
 export const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Clere guild raid statistics for Wynncraft."><title>Clere — Guild raids</title>
-<link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script></head>
-<body><div class="shell">
-  <aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">c.</span><span>clere<span class="brand-sub">WYNNCRAFT</span></span></a>
-    <nav aria-label="Main navigation"><button class="nav active" data-view="overview"><span class="nav-icon">▥</span> Overview</button><button class="nav" data-view="players"><span class="nav-icon">♙</span> Players</button><button class="nav" data-view="activity"><span class="nav-icon">◷</span> Raid activity</button><button class="nav" data-view="admin"><span class="nav-icon">⚙</span> Administration</button></nav>
-    <div class="sidebar-foot"><span class="dot"></span><span>Clere Raid Tracker</span></div>
-  </aside>
-  <main><header class="top"><div><span class="breadcrumb">Wynncraft / Guild raids</span><h1 id="title">Raid overview</h1></div><div class="top-actions"><span id="guild" class="guild-tag">Guild</span><button id="lock" class="quiet" hidden>Lock dashboard</button></div></header>
-  <div id="notice" role="status" hidden class="notice"></div>
-  <section id="unlock" class="panel access-panel" hidden><div class="access-mark">c.</div><h2>Guild dashboard</h2><p>Enter your guild viewer or administrator key to view raid statistics.</p><form id="viewer-form"><label for="viewer-key">Access key</label><div class="form-row"><input type="password" id="viewer-key" autocomplete="off" required placeholder="Viewer access key"><button class="primary">Unlock dashboard</button></div></form><p id="viewer-error" class="error" role="alert"></p></section>
-  <div id="dashboard" hidden>
-    <div class="toolbar"><div class="subhead"><h2 id="section-title">Guild performance</h2><span>Recorded completions from Clere reporters</span></div><div class="controls"><select id="period" aria-label="Date range"><option value="7d">Last 7 days</option><option value="30d" selected>Last 30 days</option><option value="all">All time</option></select><button id="refresh" class="quiet">Refresh</button></div></div>
-    <section id="overview" class="view">
-      <div class="metrics"><article class="metric"><span>Guild raids</span><strong id="m-raids">—</strong><small>Recorded completions</small></article><article class="metric"><span>Participations</span><strong id="m-parties">—</strong><small>Total party slots</small></article><article class="metric"><span>Guild experience</span><strong id="m-xp">—</strong><small>XP earned</small></article><article class="metric"><span>Seasonal rating</span><strong id="m-sr">—</strong><small>From guild raids</small></article></div>
-      <div class="two"><article class="panel"><div class="panel-head"><h3>Raid activity</h3><span class="muted">Completions by day</span></div><div id="chart" class="chart"></div></article><article class="panel"><div class="panel-head"><h3>Raid breakdown</h3><span class="muted">By raid type</span></div><div id="types" class="bars"></div></article></div>
-      <div class="two equal"><article class="panel"><div class="panel-head"><h3>Top players</h3><button class="text-button" data-open="players">View players ›</button></div><div id="top-players"></div></article><article class="panel"><div class="panel-head"><h3>Guild rewards</h3><span class="muted">Total recorded</span></div><div class="reward-line"><span>Emeralds</span><strong id="m-emeralds">—</strong></div><div class="reward-line"><span>Aspects</span><strong id="m-aspects">—</strong></div><p class="muted note">Rewards are guild totals, not individual player earnings.</p></article></div>
-    </section>
-    <section id="players" class="view" hidden><article class="panel"><div class="panel-head"><h3>Player leaderboard</h3><input id="search" type="search" placeholder="Search player" aria-label="Search players"></div><div id="leaderboard"></div></article><article id="player-detail" class="panel" hidden><div class="panel-head"><h3 id="player-name"></h3><button id="close-player" class="quiet">Close</button></div><p id="player-summary" class="muted"></p><div id="player-types" class="bars"></div><h4>Recent completions</h4><div id="player-recent"></div></article></section>
-    <section id="activity" class="view" hidden><article class="panel"><div class="panel-head"><h3>Recent guild raids</h3><span class="muted">Most recent 30</span></div><div id="recent"></div></article></section>
-    <footer>Only consenting members appear in player statistics. Raid completions are client-reported, not server-verified.</footer>
-  </div>
-  <section id="admin" hidden class="view"><article class="panel" id="admin-auth"><h2>Administration</h2><p class="muted">Enter your administrator key to manage reporter access and named statistics.</p><form id="admin-form"><label for="admin-key">Administrator key</label><div class="form-row"><input type="password" id="admin-key" required autocomplete="off"><button class="primary">Sign in</button></div></form><p id="admin-error" class="error" role="alert"></p></article>
-  <div id="admin-content" hidden><div class="panel-head"><h2>Reporter and player settings</h2><button id="admin-logout" class="quiet">Sign out</button></div><div class="two equal"><article class="panel"><div class="panel-head"><h3>Approved reporters</h3><span class="muted">Revocable tokens</span></div><form id="reporter-form"><label for="reporter-label">Reporter label</label><div class="form-row"><input id="reporter-label" required maxlength="60" placeholder="Minecraft username"><button class="primary">Create token</button></div></form><div id="new-token" class="token-box" hidden><strong>Copy this token now</strong><p class="muted">It will not be shown again. Give it only to the intended trusted reporter.</p><input id="token-value" readonly aria-label="New reporter token"><button id="copy-token" class="quiet">Copy token</button></div><div id="reporter-list"></div></article>
-  <article class="panel"><div class="panel-head"><h3>Player consent</h3><span class="muted">Named statistics</span></div><p class="muted">Add a username only after that player agrees to participate. Removing it removes historical named statistics from Clere; previously sent Discord posts are not edited.</p><form id="member-form"><label for="member-name">Minecraft username</label><div class="form-row"><input id="member-name" required pattern="[A-Za-z0-9_]{3,16}" maxlength="16" placeholder="Username"><button class="primary">Approve</button></div><label><input id="consent-confirm" type="checkbox" required> This player has agreed to named tracking</label></form><div id="member-list"></div></article></div>
-  <article class="panel"><div class="panel-head"><h3>Discord notifications</h3><span id="webhook-state" class="muted"></span></div><p class="muted">The webhook URL is stored as a Cloudflare Worker secret, never embedded in the Minecraft mod. Notifications include approved usernames only.</p></article></div>
-  </section></main></div></body></html>`;
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clere / Guild raids</title><link rel="stylesheet" href="/app.css"><script defer src="/app.js"></script></head>
+<body>
+<header><a class="brand" href="/" aria-label="Clere guild raids">
+Clere</a>
+<nav><a href="/#activity">Activity</a><a href="/#players">Players</a><a href="/#types">Raid types</a><a href="/#recent">History</a></nav>
+<a id="admin-link" class="solid" href="/admin"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>Admin</a></header>
+<main>
+<section class="hero"><div><div class="eyebrow">WYNNCRAFT &nbsp; / &nbsp; LEAF</div>
+<h1 id="guild">Jasmine Dragon</h1><p id="stamp" aria-live="polite">Loading guild raids…</p></div>
+<dl id="summary" hidden></dl>
+<form id="unlock" hidden><label id="key-label" for="key">Viewer key</label>
+<div class="row"><input required type="password" id="key" autocomplete="current-password"><button class="solid">Unlock</button></div></form></section>
+<div id="error" role="alert" hidden></div>
+<div id="dashboard" hidden>
+<section id="activity"><div class="row"><h2>Raid activity</h2>
+<div class="periods" role="group" aria-label="Statistics period"><button data-period="7d">7 days</button><button data-period="30d">30 days</button><button data-period="all">All time</button></div></div>
+<div id="plot"></div>
+<div class="row muted"><span id="range"></span><span id="peak"></span></div></section>
+<div class="pair"><section id="players"><h2>Top raiders</h2><div id="ranking"></div></section>
+<section id="types"><h2>Raid types</h2><div id="breakdown"></div></section></div>
+<section id="recent"><h2>Recent raids</h2><div id="history"></div></section>
+</div>
+<div id="admin" hidden><section><h2>Reporting accounts</h2><p>Only these Minecraft accounts can submit raids.</p><div id="roster"></div></section>
+</div>
+</main>
+<footer><a href="/">Clere / Guild raids</a><button id="refresh">Refresh</button><button id="lock" hidden>Lock</button></footer>
+<dialog id="detail" aria-labelledby="name"><form method="dialog"><button>Close</button></form><h2 id="name"></h2><p id="count"></p><div id="personal"></div><h3>Recent raids</h3><div id="personal-history"></div></dialog>
+</body></html>`;
 
-export const css = `:root{color-scheme:dark;--bg:#0d1118;--surface:#151c26;--surface2:#19232f;--border:#293442;--text:#edf2f7;--muted:#9cabbc;--accent:#62d7b3;--accent-dark:#112f2c;--radius:12px;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:14px}button,input,select{font:inherit}button,a,input,select{outline-offset:4px}button{cursor:pointer}button:disabled{cursor:wait;opacity:.55}a{color:inherit;text-decoration:none}button{color:inherit}button:hover{filter:brightness(1.15)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent)}[hidden]{display:none!important}.shell{display:grid;grid-template-columns:218px minmax(0,1fr);min-height:100vh}.sidebar{background:#101720;border-right:1px solid var(--border);padding:28px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:42px}.brand{display:flex;align-items:center;gap:11px;font-size:25px;letter-spacing:-1.1px;font-weight:740;padding:0 9px}.brand-mark,.access-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#11231e;background:var(--accent);font-size:29px;font-weight:850;letter-spacing:-2px;line-height:1}.brand-sub{display:block;font-size:9px;font-weight:650;letter-spacing:2px;color:var(--muted);line-height:1.4}.sidebar nav{display:grid;gap:5px}.nav{display:flex;align-items:center;gap:12px;width:100%;background:none;border:1px solid transparent;border-radius:8px;padding:12px;color:var(--muted);text-align:left}.nav.active{color:var(--accent);background:var(--accent-dark);border-color:#265449;font-weight:600}.nav-icon{width:17px;text-align:center;font-size:18px}.sidebar-foot{margin-top:auto;color:var(--muted);display:flex;align-items:center;gap:8px;font-size:12px;padding:8px}.dot{width:8px;height:8px;background:var(--accent);border-radius:50%}main{padding:32px 36px;max-width:1560px;width:100%;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:34px}.breadcrumb{color:var(--muted);font-size:12px}.top h1{font-size:32px;font-weight:730;letter-spacing:-1.25px;margin:8px 0 0}.top-actions,.controls,.form-row{display:flex;align-items:center;gap:10px}.guild-tag{border:1px solid var(--border);background:var(--surface);color:var(--accent);padding:7px 13px;border-radius:20px;font-weight:600}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.subhead h2{font-size:19px;letter-spacing:-.3px;margin:0 0 5px}.subhead span,.muted{color:var(--muted);font-size:13px}.primary,.quiet,select,input{border:1px solid var(--border);border-radius:7px;padding:10px 13px;background:var(--surface2);color:var(--text)}.primary{background:var(--accent);border-color:var(--accent);color:#10231d;font-weight:700}.quiet{background:var(--surface);color:var(--muted)}input{min-width:0;max-width:100%;flex:1}input::placeholder{color:#78899b}select{cursor:pointer;min-width:144px}label{display:block;margin:13px 0 7px;font-size:12px;font-weight:600;color:var(--muted)}.form-row{align-items:stretch;flex-wrap:wrap}.form-row input{min-width:140px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}.metric,.panel{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:20px;min-width:0}.metric{display:grid;gap:11px}.metric span{color:var(--muted);font-size:13px;font-weight:550}.metric strong{font-size:32px;line-height:1.15;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.metric small{font-size:12px;color:#8293a6}.two{display:grid;grid-template-columns:1.35fr 1fr;gap:17px;margin-bottom:17px}.two.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{margin-bottom:17px}.two .panel{margin-bottom:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}.panel h3,.panel h2{margin:0;font-size:16px;letter-spacing:-.2px}.panel h2{font-size:22px}.panel h4{font-size:14px;margin:23px 0 10px}.panel p{line-height:1.6}.text-button{background:none;border:0;color:var(--accent);font-size:12px;font-weight:600;padding:4px}.bars{display:grid;gap:15px}.bar-label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px;font-size:13px}.bar-label strong{font-variant-numeric:tabular-nums;font-size:14px}.bar-label span{overflow-wrap:anywhere}.bar{width:100%;height:8px;display:block;accent-color:var(--accent);appearance:none;border:0;border-radius:4px;overflow:hidden;background:#243242}.bar::-webkit-progress-bar{background:#243242;border-radius:4px}.bar::-webkit-progress-value{background:var(--accent);border-radius:4px}.bar::-moz-progress-bar{background:var(--accent);border-radius:4px}.chart{height:185px;display:flex;align-items:end;gap:8px;overflow-x:auto;padding-top:12px}.chart-day{flex:1;min-width:13px;max-width:45px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}.chart-day progress{width:12px;height:110px;writing-mode:vertical-lr;direction:rtl;border:0;appearance:auto;accent-color:var(--accent)}.chart-day small{font-size:10px;color:var(--muted);white-space:nowrap}.chart-day strong{font-size:11px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;font-size:13px;min-width:260px}th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border);padding:10px 9px}td{padding:13px 9px;border-bottom:1px solid #24303c;white-space:nowrap}td.wrap{white-space:normal;min-width:150px;overflow-wrap:anywhere}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0;text-align:right}tr:last-child td{border:0}.player-link{color:var(--accent);font-weight:620;background:none;border:0;padding:0;text-align:left}.reward-line{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)}.reward-line strong{font-variant-numeric:tabular-nums}.note{font-size:12px}.empty{display:grid;place-content:center;min-height:96px;text-align:center;color:var(--muted);font-size:13px;padding:15px;line-height:1.5}.chart .empty{width:100%;height:100%}.access-panel{max-width:540px;margin:70px auto 0;padding:32px}.access-mark{width:48px;height:48px;margin-bottom:18px;font-size:36px}.access-panel h2{font-size:23px}.access-panel p{color:var(--muted)}.error{color:#fda4af!important;font-size:13px}.notice{margin:0 0 18px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--muted)}footer{color:#8392a3;font-size:12px;line-height:1.5;padding:10px 0 22px}.token-box{border:1px solid #366758;background:#142b28;padding:15px;border-radius:8px;margin:15px 0}.token-box input{display:block;width:100%;margin:8px 0}.token-box strong{color:var(--accent)}.token-box p{margin:5px 0}.danger{background:none;color:#ffa4ad;border:1px solid #70414b;padding:6px 9px;border-radius:6px}.admin-list{display:grid;margin-top:17px;gap:9px}.admin-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding:9px 0}.admin-item:last-child{border:0}.admin-item small{display:block;color:var(--muted);margin-top:3px}.admin-item span{overflow-wrap:anywhere}.view>.panel:last-child{margin-bottom:0}@media(max-width:1050px){.shell{grid-template-columns:175px minmax(0,1fr)}.sidebar{padding:24px 10px}main{padding:26px 22px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.two.equal{grid-template-columns:1fr}.metric strong{font-size:29px}}@media(max-width:640px){.shell{display:block}.sidebar{height:auto;position:static;padding:12px;border-right:0;border-bottom:1px solid var(--border);gap:14px}.brand{font-size:21px;padding:0}.brand-mark{width:29px;height:29px;font-size:22px}.brand-sub{font-size:8px}.sidebar nav{display:flex;overflow-x:auto;gap:6px}.nav{white-space:nowrap;width:auto;padding:8px 11px;font-size:12px}.nav-icon{display:none}.sidebar-foot{display:none}main{padding:22px 14px}.top{align-items:flex-start;margin-bottom:26px}.top h1{font-size:25px}.top-actions{flex-wrap:wrap;justify-content:end}.guild-tag{font-size:11px}.toolbar{align-items:flex-start;flex-direction:column}.controls{width:100%}.controls select{flex:1}.metrics{gap:9px}.metric,.panel{padding:14px}.metric strong{font-size:25px}.metric span,.metric small{font-size:11px}.two{gap:13px;margin-bottom:13px}.access-panel{margin:20px auto}.panel-head{flex-wrap:wrap}.panel-head input{width:100%}.chart-day{min-width:17px}.chart-day small{font-size:9px}.top h1{letter-spacing:-.8px}}`;
-
-export const script = `"use strict";
-const $=id=>document.getElementById(id);
-const fmt=n=>Number(n||0).toLocaleString();
-const compact=n=>new Intl.NumberFormat(undefined,{notation:"compact",maximumFractionDigits:1}).format(n||0);
-const date=t=>t?new Date(t).toLocaleString():"—";
-let viewer="",admin="",stats=null,config={},view="overview";
-const titles={overview:["Raid overview","Guild performance"],players:["Player statistics","Player leaderboard"],activity:["Raid activity","Recent raid history"],admin:["Administration",""]};
-function el(tag,content,className){const x=document.createElement(tag);if(content!==undefined)x.textContent=content;if(className)x.className=className;return x}
-function clear(id){$(id).replaceChildren();return $(id)}
-function empty(target,text){target.append(el("div",text,"empty"))}
-function notice(text){$("notice").textContent=text;$("notice").hidden=!text}
-async function api(path,token="",options={}){const headers=new Headers(options.headers||{});if(token)headers.set("Authorization","Bearer "+token);if(options.body)headers.set("Content-Type","application/json");const res=await fetch(path,{...options,headers,cache:"no-store"});const data=await res.json();if(!res.ok){const e=new Error(data.error||"Request failed");e.status=res.status;throw e}return data}
-function showView(next){view=next;document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("title").textContent=titles[view][0];$("section-title").textContent=titles[view][1];["overview","players","activity"].forEach(id=>$(id).hidden=id!==view);$("admin").hidden=view!=="admin";$("dashboard").hidden=view==="admin"||!stats;$("unlock").hidden=view==="admin"||!!stats||config.public_stats;if(view==="admin"){if(admin)loadAdmin();return}if(!stats)loadStats()}
-function renderBars(target,rows,emptyText){target.replaceChildren();if(!rows.length){empty(target,emptyText);return}const max=Math.max(...rows.map(r=>r.raids),1);for(const r of rows){const outer=el("div");const label=el("div",undefined,"bar-label");label.append(el("span",r.raid_type),el("strong",fmt(r.raids)));const p=el("progress",undefined,"bar");p.max=max;p.value=r.raids;p.setAttribute("aria-label",r.raid_type+": "+r.raids);outer.append(label,p);target.append(outer)}}
-function chart(days){const target=clear("chart");if(!days.length){empty(target,"No raids in this date range.");return}const max=Math.max(...days.map(d=>d.raids),1);for(const day of days.slice(-30)){const item=el("div",undefined,"chart-day");const p=el("progress");p.max=max;p.value=day.raids;p.setAttribute("aria-label",day.day+": "+day.raids);item.append(el("strong",day.raids),p,el("small",day.day.slice(5)));target.append(item)}}
-function table(target,headers,rows){target.replaceChildren();if(!rows.length){empty(target,"No recorded data yet.");return}const wrap=el("div",undefined,"table-wrap"),t=el("table"),head=el("thead"),hr=el("tr");for(const h of headers)hr.append(el("th",h));head.append(hr);const body=el("tbody");for(const row of rows){const tr=el("tr");for(const val of row){const td=el("td");if(val instanceof Node){td.className="wrap";td.append(val)}else td.textContent=String(val);tr.append(td)}body.append(tr)}t.append(head,body);wrap.append(t);target.append(wrap)}
-function playerLink(name){const b=el("button",name,"player-link");b.type="button";b.addEventListener("click",()=>openPlayer(name));return b}
-function playerRows(rows){return rows.map((r,i)=>[i+1,playerLink(r.username),fmt(r.raids),date(r.last_raid)])}
-function renderPlayers(){if(!stats)return;const q=$("search").value.trim().toLowerCase();table($("leaderboard"),["Rank","Player","Raids","Last completion"],playerRows(stats.players.filter(p=>p.username.toLowerCase().includes(q))))}
-function render(){const t=stats.total;$("m-raids").textContent=fmt(t.raids);$("m-parties").textContent=fmt(t.participations);$("m-xp").textContent=compact(t.guild_xp);$("m-xp").title=fmt(t.guild_xp);$("m-sr").textContent=fmt(t.seasonal_rating);$("m-emeralds").textContent=fmt(t.emeralds);$("m-aspects").textContent=fmt(t.aspects);chart(stats.days);renderBars($("types"),stats.raid_types,"No raid breakdown yet.");table($("top-players"),["Rank","Player","Raids"],stats.players.slice(0,5).map((p,i)=>[i+1,playerLink(p.username),fmt(p.raids)]));renderPlayers();table($("recent"),["Raid","Players","Time","Guild XP","SR"],stats.recent.map(r=>[r.raid_type,el("span",r.players.join(", ")+(r.party_size>r.players.length?(r.players.length?", ":"")+(r.party_size-r.players.length)+" anonymous":"")),date(r.received_at),compact(r.guild_xp),fmt(r.seasonal_rating)]));}
-async function loadStats(){if(view==="admin")return;notice("");$("refresh").disabled=true;try{stats=await api("/api/stats?period="+$("period").value,viewer);$("unlock").hidden=true;$("dashboard").hidden=false;$("lock").hidden=config.public_stats;render();if(location.pathname.startsWith("/player/"))openPlayer(decodeURIComponent(location.pathname.slice(8)))}catch(e){stats=null;$("dashboard").hidden=true;if(e.status===401){viewer="";$("unlock").hidden=false;$("lock").hidden=true}else notice("Could not load raid statistics. Please retry.");}finally{$("refresh").disabled=false}}
-async function openPlayer(name){showView("players");$("player-detail").hidden=false;$("player-name").textContent=name;$("player-summary").textContent="Loading…";clear("player-types");clear("player-recent");try{const p=await api("/api/players/"+encodeURIComponent(name)+"?period="+$("period").value,viewer);$("player-summary").textContent=fmt(p.raids)+" completed raids · Last completion: "+date(p.last_raid);renderBars($("player-types"),p.raid_types,"No recorded raids in this range.");table($("player-recent"),["Raid","Completed"],p.recent.map(r=>[r.raid_type,date(r.received_at)]));$("player-detail").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){$("player-summary").textContent=e.message}}
-async function loadAdmin(){try{const [r,m]=await Promise.all([api("/api/admin/reporters",admin),api("/api/admin/members",admin)]);$("admin-auth").hidden=true;$("admin-content").hidden=false;$("webhook-state").textContent=config.webhook_configured?"Configured":"Not configured";const rl=clear("reporter-list");rl.className="admin-list";if(!r.reporters.length)empty(rl,"No reporters created yet.");for(const x of r.reporters){const row=el("div",undefined,"admin-item"),label=el("span",x.label);label.append(el("small",x.revoked_at?"Revoked":"Active"));row.append(label);if(!x.revoked_at){const b=el("button","Revoke","danger");b.addEventListener("click",async()=>{if(!confirm("Revoke this reporter token?"))return;try{await api("/api/admin/reporters/"+x.id,admin,{method:"DELETE"});loadAdmin()}catch(e){notice(e.message)}});row.append(b)}rl.append(row)}const ml=clear("member-list");ml.className="admin-list";if(!m.members.length)empty(ml,"No consenting players approved.");for(const x of m.members){const row=el("div",undefined,"admin-item"),b=el("button","Remove","danger");b.addEventListener("click",async()=>{if(!confirm("Remove this player's named statistics?"))return;try{await api("/api/admin/members",admin,{method:"POST",body:JSON.stringify({username:x.username,consent:false})});loadAdmin()}catch(e){notice(e.message)}});row.append(el("span",x.username),b);ml.append(row)}}catch(e){admin="";$("admin-auth").hidden=false;$("admin-content").hidden=true;$("admin-error").textContent=e.message}}
-document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
-$("viewer-form").addEventListener("submit",async e=>{e.preventDefault();viewer=$("viewer-key").value.trim();$("viewer-key").value="";await loadStats();$("viewer-error").textContent=stats?"":"Access key not accepted."});
-$("lock").addEventListener("click",()=>{viewer="";admin="";stats=null;$("admin-content").hidden=true;$("admin-auth").hidden=false;$("new-token").hidden=true;$("token-value").value="";showView("overview")});
-$("refresh").addEventListener("click",loadStats);$("period").addEventListener("change",()=>{$("player-detail").hidden=true;loadStats()});$("search").addEventListener("input",renderPlayers);$("close-player").addEventListener("click",()=>{$("player-detail").hidden=true});
-$("admin-form").addEventListener("submit",e=>{e.preventDefault();admin=$("admin-key").value.trim();$("admin-key").value="";$("admin-error").textContent="";loadAdmin()});
-$("reporter-form").addEventListener("submit",async e=>{e.preventDefault();try{const data=await api("/api/admin/reporters",admin,{method:"POST",body:JSON.stringify({label:$("reporter-label").value})});$("token-value").value=data.reporter_token;$("new-token").hidden=false;$("reporter-label").value="";loadAdmin()}catch(e){notice(e.message)}});
-$("copy-token").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("token-value").value);$("copy-token").textContent="Copied"}catch{$("token-value").select()}});
-$("admin-logout").addEventListener("click",()=>{admin="";$("admin-content").hidden=true;$("admin-auth").hidden=false;$("new-token").hidden=true;$("token-value").value="";clear("reporter-list");clear("member-list")});
-$("member-form").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/members",admin,{method:"POST",body:JSON.stringify({username:$("member-name").value,consent:true})});$("member-form").reset();loadAdmin()}catch(e){notice(e.message)}});
-(async()=>{try{config=await api("/api/config");$("guild").textContent=config.guild;if(location.pathname==="/admin")showView("admin");else await loadStats()}catch(e){notice("Clere is unavailable. Please refresh shortly.")}})();
+export const css = `
+@font-face{font-family:Geist;src:url(/geist.woff2);font-display:swap}
+@font-face{font-family:Pixel;src:url(/pixel.woff2);font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:14px Geist,system-ui,sans-serif;color:#101014;--ink:#4a50df;--muted:#646473;--line:#efeff4;--shadow:0 10px 28px #2720390d,0 3px 7px #27203909;scroll-padding-top:88px;font-variant-numeric:tabular-nums}
+body{margin:0;padding:16px 24px 0}
+body:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:clamp(430px,56vh,590px);background:linear-gradient(transparent 20%,white 99%),radial-gradient(#66506126 1px,transparent 1px) 0 0/24px 24px,linear-gradient(100deg,#fff3f5ce 20%,#fffafe52 85%),url(/village.webp) center/cover}
+a{color:inherit;text-decoration:none}
+nav,footer,.row,.periods,.brand,.item{display:flex;align-items:center}
+header{max-width:1024px;margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 20px 8px 24px;border-radius:16px;background:#ffffffd9;box-shadow:0 8px 32px #37283f16;backdrop-filter:blur(18px);position:sticky;top:16px;z-index:5}
+.brand{font:700 21px Pixel,monospace;justify-self:start;gap:8px}
+nav{gap:28px;font-weight:550;color:var(--muted);font-size:13px}
+nav a:first-child{color:#121215}
+nav a:hover,.player:hover,footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+#admin-link{justify-self:end;display:flex;align-items:center;gap:8px}
+button,input,.solid{font:600 13px Geist,sans-serif;cursor:pointer;border:none;padding:10px 16px;border-radius:12px;background:#f4f4f7;color:inherit;min-height:38px}
+button:hover{background:#eaeaf4}
+button:disabled{opacity:.5}
+.solid{color:white;background:#5865f2;box-shadow:0 5px 12px #555df438;min-height:40px;padding-inline:19px}
+.solid:hover{background:#4650da}
+:focus-visible{outline:3px solid #4851d6;outline-offset:3px}
+main,footer{max-width:928px;margin:auto}
+.hero{padding:clamp(36px,6vh,78px) 0 18px}
+h1,h2,h3,dd,p,dl{margin:0}
+h1{font:700 clamp(42px,5.7vw,78px)/1.06 Pixel,monospace;letter-spacing:-.025em;margin:4px 0 10px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;color:#514866}
+#stamp{color:#4f4b5a;font-size:14px}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+dl div,#activity,.pair section,#recent,#admin section,dialog,#unlock{border-radius:16px;background:#fff;box-shadow:var(--shadow)}
+dl div{padding:16px 20px;background:#ffffffeb}
+dt,.muted,footer,p{color:var(--muted);font-size:13px}
+dd{font-size:clamp(18px,2vw,26px);font-weight:650;letter-spacing:-.03em;margin-top:4px}
+dl div:first-child dd{color:var(--ink)}
+#activity,.pair section,#recent,#admin section,dialog,#unlock{padding:20px 24px}
+h2{font-size:20px;letter-spacing:-.03em;font-weight:650}
+h3{margin-top:20px}
+.row,footer{justify-content:space-between;gap:10px}
+.periods{background:#f4f4f7;border-radius:12px;padding:3px}
+.periods button{font-size:12px;min-height:30px;padding:6px 12px;border-radius:9px}
+[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 2px 6px #27203917}
+#plot{margin:16px 0 6px}
+#plot svg{display:block;width:100%;overflow:visible}
+#plot text{font:12px Geist;fill:#676776}
+#plot rect:hover,#plot rect:focus{fill:#454ae0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.pair section{min-width:0}
+#ranking,#breakdown,#history{margin-top:12px;max-height:240px;overflow:auto;scrollbar-width:thin}
+#history{max-height:164px}
+.item{gap:12px;padding:10px 0;font-size:13px;min-height:41px}
+.item+.item{border-top:1px solid var(--line)}
+.item>:last-child{margin-left:auto;text-align:right}
+.player,.item b{font-weight:600}
+.bar{flex:1;min-width:0}
+progress{display:block;appearance:none;width:100%;height:6px;margin-top:5px;border:none;border-radius:6px;overflow:hidden;background:#f3f2fb}
+progress::-webkit-progress-bar{background:#f3f2fb}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#606af7,#a29afb);border-radius:6px}
+#breakdown progress::-webkit-progress-value{background:linear-gradient(90deg,#b178ec,#efabd6)}
+progress::-moz-progress-bar{background:#7579ec}
+.empty{color:var(--muted);padding:34px 8px;text-align:center;font-size:13px}
+#plot .empty{background:linear-gradient(180deg,#fff,#f7f6ff);border-radius:12px;padding:48px 8px}
+#unlock{max-width:440px;margin-top:20px}
+#unlock label{display:block;margin-bottom:8px}
+input{font-weight:400;min-width:0;flex:1;cursor:text}
+#error{padding:15px;color:#962538;background:#fff5f5;border-radius:12px}
+footer{padding:20px 0}
+footer a{margin-right:auto}
+dialog{width:min(92vw,560px);border:0;max-height:80vh}
+dialog::backdrop{background:#1a163c50;backdrop-filter:blur(4px)}
+dialog form{float:right}
+#roster{line-height:2;margin-top:16px}
+#admin p,dialog p{margin-top:6px}
+@media(min-width:761px) and (max-height:720px){
+.hero{padding-top:28px}h1{font-size:52px}dl{margin-top:14px}dl div{padding:10px 14px}
+#ranking,#breakdown{max-height:180px}#history{max-height:122px}
+#activity,.pair section,#recent{padding:14px 18px}
+}
+@media(max-width:760px){
+body{padding:12px}
+header{top:8px;padding:8px 12px;grid-template-columns:1fr auto;gap:10px}
+nav{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:6px;font-size:12px;padding:0 3px 6px}
+.hero{padding:36px 0 14px}
+dl{grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}dl div{padding:12px}
+.pair{grid-template-columns:1fr;gap:14px;margin:14px 0}
+#activity,.pair section,#recent,dialog{padding:16px}
+#activity>.row:first-child{align-items:flex-start;flex-direction:column}
+#history .item{display:grid;gap:4px}#history .item>:last-child{margin-left:0;text-align:left}
+#history{max-height:270px}
+.muted{font-size:12px}
+}
 `;
+
+function dashboard() {
+  const $ = id => document.getElementById(id);
+  const make = (tag,text,cls) => {
+    const node=document.createElement(tag);
+    if(text!=null) node.textContent=text;
+    if(cls) node.className=cls;
+    return node;
+  };
+  const fmt = n => n.toLocaleString("en-US");
+  const date = stamp => new Date(stamp).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+  const admin=location.pathname==="/admin";
+  let config, key="", period="all", stats;
+  function error(e) {
+    $("error").textContent=e.message;
+    $("error").hidden=false;
+  }
+  async function api(path,payload) {
+    const headers={};
+    if(key) headers.Authorization="Bearer "+key;
+    const opts={headers};
+    if(payload){
+      headers["Content-Type"]="application/json";
+      opts.method="POST";
+      opts.body=JSON.stringify(payload);
+    }
+    const res=await fetch("/api/"+path,opts);
+    const data=await res.json();
+    if(!res.ok) throw Object.assign(new Error(data.error),{status:res.status});
+    return data;
+  }
+  function empty(target,message){
+    $(target).replaceChildren(make("div",message,"empty"));
+  }
+  function item(target,...nodes){
+    const row=make("div",null,"item");
+    row.append(...nodes);
+    $(target).append(row);
+  }
+  function bars(target,rows,people=false) {
+    $(target).replaceChildren();
+    if(!rows.length) return empty(target,people?"No players recorded in this period.":"No raids recorded in this period.");
+    for(const [index,row] of rows.entries()){
+      const block=make("div",null,"bar");
+      if(people){
+        const link=make("a",row.username,"player");
+        link.href="/player/"+encodeURIComponent(row.username)+"?period="+period;
+        block.append(link);
+      } else block.append(row.raid_type);
+      const bar=make("progress");
+      bar.max=rows[0].raids;
+      bar.value=row.raids;
+      bar.setAttribute("aria-label",row.username||row.raid_type);
+      block.append(bar);
+      item(target,make("span",String(index+1).padStart(2,"0"),"muted"),block,make("b",fmt(row.raids)));
+    }
+  }
+  function chart(){
+    const plot=$("plot");
+    const day=86400000;
+    const end=Math.max(Math.floor(Date.now()/day),Date.parse(stats.days.at(-1)?.day||"1970-01-01")/day);
+    const first=stats.days.length?Date.parse(stats.days[0].day)/day:end;
+    const start=period==="all"?first:Math.min(first,end-Number(period.slice(0,-1))+1);
+    const span=end-start+1;
+    const step=Math.ceil(span/Math.max(30,Math.floor(plot.clientWidth/10)));
+    const values=Array(Math.ceil(span/step)).fill(0);
+    for(const row of stats.days) values[Math.floor((Date.parse(row.day)/day-start)/step)]+=row.raids;
+    const label=d=>new Date(d*day).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:span>365?"numeric":undefined});
+    $("range").textContent=stats.total.raids ? "Dates in UTC" : "";
+    $("peak").textContent=!stats.total.raids?"":step===1?"Daily raids":step+"-day totals";
+    if(!stats.total.raids) return empty("plot","No guild raids recorded in this period.");
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    const width=plot.clientWidth, height=174;
+    svg.setAttribute("viewBox","0 0 "+width+" 215");
+    svg.setAttribute("aria-label","Guild raid completions by date in UTC");
+    function draw(tag,attrs,text){
+      const n=document.createElementNS(svg.namespaceURI,tag);
+      for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v);
+      if(text!=null)n.textContent=text;
+      svg.append(n);
+      return n;
+    }
+    const gradient=draw("linearGradient",{id:"violet",x1:"0%",x2:"0%",y1:"0%",y2:"100%"});
+    gradient.append(draw("stop",{offset:"0%","stop-color":"#636bf5"}),draw("stop",{offset:"100%","stop-color":"#c6bcfc"}));
+    const peak=Math.max(...values),tick=Math.ceil(peak/4);
+    const left=42, stride=(width-left)/values.length;
+    for(let i=0;i<=4;i++){
+      const y=height*(1-i/4)+8;
+      draw("line",{x1:left,y1:y,x2:width,y2:y,stroke:"#e9e7f4","stroke-dasharray":"4 4"});
+      draw("text",{x:0,y:y+4},fmt(i*tick));
+    }
+    values.forEach((n,i)=>{
+      if(!n)return;
+      const h=n*height/(4*tick),w=Math.min(54,stride*.76);
+      const from=start+i*step,to=Math.min(end,from+step-1);
+      const title=label(from)+(from===to?"":" – "+label(to))+" · "+fmt(n)+(n===1?" raid":" raids");
+      const rect=draw("rect",{x:left+(i+.5)*stride-w/2,y:height+8-h,width:w,height:h,rx:Math.min(6,w/3),fill:"url(#violet)",tabindex:0,"aria-label":title});
+      rect.append(draw("title",{},title));
+      const initial=$("peak").textContent;
+      rect.onfocus=rect.onmouseenter=()=>{$("peak").textContent=title;};
+      rect.onblur=rect.onmouseleave=()=>{$("peak").textContent=initial;};
+    });
+    const ticks=Math.min(values.length,width<500?2:6);
+    if(ticks>1)for(let i=0;i<ticks;i++){
+      const idx=Math.round(i*(values.length-1)/(ticks-1));
+      draw("text",{x:left+(idx+.5)*stride,y:206,"text-anchor":i===0?"start":i===ticks-1?"end":"middle"},label(start+step*idx));
+    }
+    plot.replaceChildren(svg);
+  }
+  async function player(name){
+    const p=await api("players/"+encodeURIComponent(name)+"?period="+period);
+    $("name").textContent=p.username;
+    $("count").textContent=fmt(p.raids)+" raids · "+(period==="all"?"All time":period.slice(0,-1)+" days");
+    bars("personal",p.raid_types);
+    $("personal-history").replaceChildren();
+    for(const r of p.recent)item("personal-history",r.raid_type,make("span",date(r.received_at),"muted"));
+    $("detail").onclose=()=>history.replaceState(null,"","/?period="+period+"#players");
+    $("detail").showModal();
+  }
+  function render(){
+    $("dashboard").hidden=$("summary").hidden=false;
+    $("summary").replaceChildren();
+    const t=stats.total;
+    for(const [label,value] of [["Guild raids",t.raids],["Guild XP",t.guild_xp],["Emeralds",t.emeralds],["Seasonal rating",t.seasonal_rating]]){
+      const cell=make("div");
+      cell.append(make("dt",label),make("dd",fmt(value)));
+      $("summary").append(cell);
+    }
+    $("stamp").textContent=(period==="all"?"All time":"Last "+period.slice(0,-1)+" days")+" · "+fmt(t.participations)+" LEAF participations · "+fmt(t.aspects)+" aspects";
+    document.querySelectorAll("[data-period]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.period===period));
+    chart();
+    bars("ranking",stats.players,true);
+    bars("breakdown",stats.raid_types);
+    $("history").replaceChildren();
+    if(!stats.recent.length) empty("history","No completions to show.");
+    for(const r of stats.recent){
+      item("history",make("b",r.raid_type),make("span",r.players.join(", ")||"No named players","muted"),
+           make("span",r.party_size+" LEAF"+" · "+date(r.received_at),"muted"));
+    }
+  }
+  async function manage(){
+    const reports=await api("admin/reporters");
+    $("roster").textContent=reports.reporters.join(" · ");
+    $("stamp").textContent="Administration · Discord "+(config.webhook_configured?"configured":"not configured");
+    $("admin").hidden=false;
+  }
+  async function load(){
+    $("error").hidden=true;
+    const controls=document.querySelectorAll(".periods button,#refresh,#unlock button");
+    controls.forEach(b=>b.disabled=true);
+    try{
+      config=await api("config");
+      $("guild").textContent=config.guild;
+      if(admin && !key) {
+        $("stamp").textContent="Administration";
+        $("key-label").textContent="Administrator key";
+        $("unlock").hidden=false;
+        return;
+      }
+      if(admin) await manage();
+      else {
+        stats=await api("stats?period="+period);
+        render();
+      }
+      $("unlock").hidden=true;
+      $("lock").hidden=!key;
+      if(location.pathname.startsWith("/player/")) await player(decodeURIComponent(location.pathname.slice(8)));
+      else if(location.hash) $(location.hash.slice(1))?.scrollIntoView();
+    }catch(e){
+      if(e.status===401){
+        if(key)error(e);
+        key="";
+        $("stamp").textContent=admin?"Administration":"Private guild statistics";
+        $("key-label").textContent=admin?"Administrator key":"Viewer key";
+        $("unlock").hidden=false;
+        $("dashboard").hidden=$("summary").hidden=$("admin").hidden=$("lock").hidden=true;
+      }else{
+        if(!stats)$("stamp").textContent="Could not load data. Try Refresh.";
+        error(e);
+      }
+    }finally{controls.forEach(b=>b.disabled=false);}
+  }
+  const selected=new URLSearchParams(location.search).get("period");
+  if(["7d","30d","all"].includes(selected))period=selected;
+  $("unlock").onsubmit=e=>{e.preventDefault();key=$("key").value.trim();$("key").value="";load();};
+  $("refresh").onclick=load;
+  $("lock").onclick=()=>location.reload();
+  document.querySelectorAll("[data-period]").forEach(b=>b.onclick=()=>{
+    period=b.dataset.period;
+    history.replaceState(null,"","/?period="+period);
+    load();
+  });
+  $("ranking").onclick=e=>{
+    const a=e.target.closest("a");
+    if(!a || e.ctrlKey || e.metaKey)return;
+    e.preventDefault();
+    history.pushState(null,"",a.href);
+    player(a.textContent).catch(error);
+  };
+  window.onpopstate=()=>{if($("detail").open)$("detail").close();else load();};
+  new ResizeObserver(()=>{if(stats&&!$("dashboard").hidden)chart();}).observe($("plot"));
+  load();
+}
+export const script="("+dashboard.toString()+")();";

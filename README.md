@@ -1,11 +1,11 @@
 # Clere – Wynncraft guild raid tracker
 
-Clere 1.0.0 is a client-only Fabric mod for Minecraft **1.21.11** with a Cloudflare Worker and D1 database. It reads Wynncraft guild raid completion server announcements while you are playing, reports structured raid data to the backend, and displays raid activity and consenting members' statistics. It does not require a public Wynncraft profile or API access.
+Clere 0.3.1 is a client-only Fabric mod for Minecraft **1.21.11** with a Cloudflare Worker and D1 database. It reads Wynncraft guild raid completion server announcements while you are playing, reports structured raid data to the backend, and displays raid activity and consenting members' statistics. It does not require a public Wynncraft profile or API access.
 
 ## Install and start
 
 1. Use Minecraft 1.21.11 with Fabric Loader 0.18.1 or later, Fabric API and Java 21 or later.
-2. Copy `clere-1.0.0+1.21.11.jar` into the instance's `mods` directory. For the existing Modrinth profile, this is `%APPDATA%\ModrinthApp\profiles\Fabric 1.21.11\mods`.
+2. Copy `clere-0.3.1+1.21.11.jar` into the instance's `mods` directory. For the existing Modrinth profile, this is `%APPDATA%\ModrinthApp\profiles\Fabric 1.21.11\mods`.
 3. Copy the private `clere.properties` provided separately into that instance's `config` directory. Never distribute this file or share the reporter token publicly. The mod creates a disabled config automatically if none exists.
 4. Visit https://wynn.clere.org/admin and unlock using the administrator key from the separately stored private access-keys.json file.
 5. Add the Minecraft usernames of guild members who have agreed to named statistics, and generate one reporter credential for each trusted player who will run Clere. Keep each credential private. Share only the viewer key with trusted guild members to view the private dashboard at https://wynn.clere.org/.
@@ -29,7 +29,7 @@ The Worker accepts only authenticated reporters, validates and bounds incoming d
 
 ## Build and test from source
 
-- `mod/`: original Fabric Java client. On this workstation, the offline PowerShell build uses installed Modrinth dependency caches. Start the 1.21.11 Fabric instance with Fabric API at least once to populate the caches. With Java 21+ and `javac`, `jar` on PATH, run `./mod/build-offline.ps1`. It produces `dist/clere-1.0.0+1.21.11.jar` and runs nine parser assertions. Adjust its profile/loader arguments for a different installed instance.
+- `mod/`: original Fabric Java client. On this workstation, the offline PowerShell build uses installed Modrinth dependency caches. Start the 1.21.11 Fabric instance with Fabric API at least once to populate the caches. With Java 21+ and `javac`, `jar` on PATH, run `./mod/build-offline.ps1`. It produces `dist/clere-0.3.1+1.21.11.jar` and runs nine parser assertions. Adjust its profile/loader arguments for a different installed instance.
 - `backend/`: Cloudflare Worker, dashboard, SQL migration and local tests. From that folder run `npm test` with Node 24 or later. The tests use a local SQLite adapter and synthetic data; they do not modify production.
 - `backend/cloudflare.config.ts`: production configuration reference. The production D1 schema has already been applied. For future deployments, preserve existing database and secrets and do not rerun a credential bootstrap unintentionally.
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "clere",
-  "version": "1.0.0",
+  "version": "0.3.1",
   "name": "Clere",
   "description": "Opt-in Wynncraft guild raid reporter for Clere.",
   "environment": "client",

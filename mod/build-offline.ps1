@@ -41,7 +41,7 @@ javac --release 21 -cp $classes -d $testclasses (Join-Path $PSScriptRoot 'tools\
 if($LASTEXITCODE){throw 'Parser test compile failed'}
 java -cp "$classes;$testclasses" AnnouncementTest
 if($LASTEXITCODE){throw 'Parser tests failed'}
-$jar = Join-Path $dist 'clere-1.0.0+1.21.11.jar'
+$jar = Join-Path $dist 'clere-0.3.1+1.21.11.jar'
 jar --create --file $jar -C $classes . -C (Join-Path $PSScriptRoot 'src\main\resources') .
 if($LASTEXITCODE){throw 'Packaging failed'}
 Write-Output "Built: $jar"

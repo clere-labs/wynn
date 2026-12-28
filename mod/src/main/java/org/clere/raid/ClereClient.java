@@ -141,7 +141,7 @@ public final class ClereClient implements ClientModInitializer {
 
     private HttpRequest.Builder request(String route, String token) {
         return HttpRequest.newBuilder(URI.create(SITE + route)).timeout(Duration.ofSeconds(12))
-            .header("Authorization", "Bearer " + token).header("User-Agent", "Clere/1.0.0 Minecraft/1.21.11");
+            .header("Authorization", "Bearer " + token).header("User-Agent", "Clere/0.3.1 Minecraft/1.21.11");
     }
 
     private void notifyClient(String note) {

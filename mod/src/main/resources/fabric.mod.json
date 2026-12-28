@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "clere",
+  "version": "1.0.0",
+  "name": "Clere",
+  "description": "Opt-in Wynncraft guild raid reporter for Clere.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["org.clere.raid.ClereClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

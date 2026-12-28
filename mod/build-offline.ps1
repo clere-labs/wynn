@@ -27,7 +27,8 @@ if (!(Test-Path -LiteralPath $remapped)) {
     if($LASTEXITCODE){throw 'Minecraft remapping failed'}
 }
 $cp = @($remapped,$loader,(Join-Path $libs 'com\google\code\gson\gson\2.13.2\gson-2.13.2.jar'))
-$cp += Get-ChildItem -LiteralPath $processed -Filter '*.jar' | Where-Object {$_.Name -match '^fabric-(api-base|message-api-v1)'} | ForEach-Object {$_.FullName}
+$cp += Join-Path $libs 'com\mojang\authlib\7.0.61\authlib-7.0.61.jar'
+$cp += Get-ChildItem -LiteralPath $processed -Filter '*.jar' | Where-Object {$_.Name -match '^fabric-(api-base|command-api-v2|message-api-v1)'} | ForEach-Object {$_.FullName}
 foreach($dep in @('com\mojang\brigadier','com\mojang\datafixerupper','com\google\guava\guava','it\unimi\dsi\fastutil','org\jetbrains\annotations')) {
     $dir=Join-Path $libs $dep
     if(Test-Path -LiteralPath $dir){$cp+=(Get-ChildItem -LiteralPath $dir -Recurse -Filter '*.jar' | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName}
@@ -41,7 +42,12 @@ javac --release 21 -cp $classes -d $testclasses (Join-Path $PSScriptRoot 'tools\
 if($LASTEXITCODE){throw 'Parser test compile failed'}
 java -cp "$classes;$testclasses" AnnouncementTest
 if($LASTEXITCODE){throw 'Parser tests failed'}
-$jar = Join-Path $dist 'clere-0.3.1+1.21.11.jar'
+# Mirror the Worker roster locally so unlisted clients make no network requests.
+$roster = Get-Content -Raw (Join-Path $root 'backend/src/roster.js')
+$accounts = [regex]::Matches($roster, '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}') | ForEach-Object { $_.Value }
+if ($accounts.Count -ne 10) { throw 'Expected ten approved Minecraft accounts' }
+$accounts | Set-Content -Encoding ascii (Join-Path $classes 'clere-reporters.txt')
+$jar = Join-Path $dist 'clere-0.4.0+1.21.11.jar'
 jar --create --file $jar -C $classes . -C (Join-Path $PSScriptRoot 'src\main\resources') .
 if($LASTEXITCODE){throw 'Packaging failed'}
 Write-Output "Built: $jar"

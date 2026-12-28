@@ -17,6 +17,8 @@ public class AnnouncementTest {
         check(Announcement.read("Alpha_1 finished The Nameless Anomaly and claimed 4x Aspects",Map.of()).isEmpty(),"ordinary raid");
         check(Announcement.read(message.replace("Beta_2","Alpha_1"),Map.of()).isEmpty(),"duplicate player");
         check(Announcement.read(message.replace("+10 Seasonal Rating","+10000001 Seasonal Rating"),Map.of()).isEmpty(),"invalid bounds");
-        System.out.println("9 Clere parser tests passed.");
+        var alliance = Announcement.read("LeafOne finished The Canyon Colossus and claimed +750k Guild Experience", Map.of()).orElseThrow();
+        check(alliance.partySize()==1 && alliance.names().equals(java.util.List.of("LeafOne")), "only the visible guild member receives credit");
+        System.out.println("10 Clere parser tests passed.");
     }
 }

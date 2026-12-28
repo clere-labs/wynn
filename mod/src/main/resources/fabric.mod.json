@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "clere",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "name": "Clere",
-  "description": "Opt-in Wynncraft guild raid reporter for Clere.",
+  "description": "Automatically reports Wynncraft guild raid completions for authorized accounts. Use /clere off to disable.",
   "environment": "client",
   "entrypoints": {
     "client": ["org.clere.raid.ClereClient"]

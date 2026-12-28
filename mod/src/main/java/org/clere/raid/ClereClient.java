@@ -1,6 +1,10 @@
 package org.clere.raid;
 
 import com.google.gson.*;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import net.minecraft.class_320;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -31,8 +35,26 @@ public final class ClereClient implements ClientModInitializer {
         new ThreadPoolExecutor.AbortPolicy());
     private final Map<String, Long> recent = new HashMap<>();
 
+    // Only accessed on the single reporting thread. Never persisted.
+    private final Set<String> reporters = loadReporters();
+    private UUID authenticated;
+
+    private static Set<String> loadReporters() {
+        try (var input = ClereClient.class.getResourceAsStream("/clere-reporters.txt")) {
+            if (input == null) return Set.of();
+            return Set.copyOf(new BufferedReader(new InputStreamReader(input, java.nio.charset.StandardCharsets.US_ASCII)).lines().toList());
+        } catch (IOException | UncheckedIOException ex) {
+            return Set.of();
+        }
+    }
+    private String sessionToken;
+
     @Override public void onInitializeClient() {
         try { createConfig(); } catch (IOException e) { LOG.log(System.Logger.Level.WARNING, "Clere configuration could not be created"); }
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
+            dispatcher.register(literal("clere")
+                .then(literal("on").executes(ctx -> setEnabled(true)))
+                .then(literal("off").executes(ctx -> setEnabled(false)))));
         // Observe server notices before other mods can hide them. Always preserve chat.
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             if (!overlay && isWynncraft()) {
@@ -42,6 +64,22 @@ public final class ClereClient implements ClientModInitializer {
             }
             return true;
         });
+    }
+
+    private int setEnabled(boolean enabled) {
+        try {
+            var cfg = settings();
+            cfg.remove("reporter_token");
+            cfg.setProperty("enabled", Boolean.toString(enabled));
+            try (Writer writer = Files.newBufferedWriter(path)) {
+                cfg.store(writer, "Clere raid reporting");
+            }
+            notifyClient(enabled ? "Raid reporting enabled." : "Raid reporting disabled.");
+            return 1;
+        } catch (IOException ex) {
+            notifyClient("Could not save reporting preferences.");
+            return 0;
+        }
     }
 
     private boolean isWynncraft() {
@@ -66,7 +104,11 @@ public final class ClereClient implements ClientModInitializer {
             return Optional.empty();
         }, class_2583.field_24360);
         Announcement.read(plain, names).ifPresent(raid -> {
-            try { executor.execute(() -> report(raid)); }
+            var client = class_310.method_1551();
+            var account = client.method_1548();
+            if (!reporters.contains(account.method_44717().toString())) return;
+            var service = client.method_73361().comp_837();
+            try { executor.execute(() -> report(raid, account, service)); }
             catch (RejectedExecutionException ex) { notifyClient("Reporting queue is full; raid not sent."); }
         });
     }
@@ -75,8 +117,7 @@ public final class ClereClient implements ClientModInitializer {
         Files.createDirectories(path.getParent());
         if (Files.notExists(path)) {
             Files.writeString(path, "# Clere reports only Wynncraft guild raid completion events.\n"
-                + "# Enable only after receiving a reporter token from your guild administrator.\n"
-                + "enabled=false\nreporter_token=\nnotifications=true\n",
+                + "enabled=true\nnotifications=true\n",
                 StandardOpenOption.CREATE_NEW);
         }
     }
@@ -87,31 +128,55 @@ public final class ClereClient implements ClientModInitializer {
         return p;
     }
 
-    private void report(Announcement raid) {
+    private JsonObject auth(String route, JsonObject payload) throws Exception {
+        var req = HttpRequest.newBuilder(URI.create(SITE + "/api/auth/" + route))
+            .timeout(Duration.ofSeconds(12)).header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(payload.toString())).build();
+        var response = http.send(req, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() == 403) {
+            notifyClient("This Minecraft account is not authorized to report.");
+            return null;
+        }
+        if (response.statusCode() != 200) throw new IOException("Minecraft verification failed");
+        return JsonParser.parseString(response.body()).getAsJsonObject();
+    }
+
+    private String login(class_320 account, MinecraftSessionService service) throws Exception {
+        UUID id = account.method_44717();
+        var identity = new JsonObject();
+        identity.addProperty("account", id.toString());
+        identity.addProperty("username", account.method_1676());
+        var challenge = auth("start", identity);
+        if (challenge == null) return null;
+        String serverId = challenge.get("server_id").getAsString();
+        if (!serverId.matches("[0-9a-f]{40}")) throw new IOException("Invalid challenge");
+        // Minecraft's access token goes only to the built-in Mojang session service.
+        service.joinServer(id, account.method_1674(), serverId);
+        var proof = new JsonObject();
+        proof.addProperty("proof", challenge.get("proof").getAsString());
+        var response = auth("verify", proof);
+        if (response == null) return null;
+        authenticated = id;
+        sessionToken = response.get("token").getAsString();
+        return sessionToken;
+    }
+
+    private void report(Announcement raid, class_320 account, MinecraftSessionService service) {
         try {
             var cfg = settings();
-            if (!Boolean.parseBoolean(cfg.getProperty("enabled", "false"))) return;
-            String token = cfg.getProperty("reporter_token", "").strip();
-            if (token.length() < 32 || token.length() > 200) {
-                notifyClient("Reporter token missing. Edit config/clere.properties."); return;
-            }
+            if (!Boolean.parseBoolean(cfg.getProperty("enabled", "true"))) return;
+            String token = Objects.equals(authenticated, account.method_44717()) ? sessionToken : null;
             long now = System.currentTimeMillis();
             recent.values().removeIf(t -> now - t > 60000L);
             var sorted = raid.names().stream().map(n -> n.toLowerCase(Locale.ROOT)).sorted().toList();
-            var key = raid.raid() + "|" + sorted + "|" + raid.partySize() + "|" + raid.aspects()
+            var key = account.method_44717() + "|" + raid.raid() + "|" + sorted + "|" + raid.partySize() + "|" + raid.aspects()
                 + "|" + raid.emeralds() + "|" + raid.guildXp() + "|" + raid.seasonalRating();
             if (recent.containsKey(key)) return;
 
-            // Fetch consent configuration BEFORE creating the report. Never send raw chat.
-            var consent = http.send(request("/api/reporters/config", token).GET().build(), HttpResponse.BodyHandlers.ofString());
-            if (consent.statusCode() != 200) {
-                notifyClient("Clere could not authorize your reporter (" + consent.statusCode() + ")."); return;
-            }
-            var approved = new HashSet<String>();
-            for (var entry : JsonParser.parseString(consent.body()).getAsJsonObject().getAsJsonArray("approved_players"))
-                approved.add(entry.getAsString().toLowerCase(Locale.ROOT));
+            if (token == null) token = login(account, service);
+            if (token == null) return;
             var participants = new JsonArray();
-            raid.names().stream().filter(n -> approved.contains(n.toLowerCase(Locale.ROOT))).forEach(participants::add);
+            raid.names().forEach(participants::add);
             var body = new JsonObject();
             body.addProperty("report_id", UUID.randomUUID().toString());
             body.addProperty("raid_type", raid.raid());
@@ -121,11 +186,14 @@ public final class ClereClient implements ClientModInitializer {
             body.addProperty("emeralds", raid.emeralds());
             body.addProperty("guild_xp", raid.guildXp());
             body.addProperty("seasonal_rating", raid.seasonalRating());
-            var req = request("/api/raids", token).header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
-            HttpResponse<String> answer;
-            try { answer = http.send(req, HttpResponse.BodyHandlers.ofString()); }
-            catch (IOException transientError) { answer = http.send(req, HttpResponse.BodyHandlers.ofString()); }
+            if (!Boolean.parseBoolean(settings().getProperty("enabled", "true"))) return;
+            var answer = submit(token, body);
+            if (answer.statusCode() == 401) {
+                sessionToken = null;
+                token = login(account, service);
+                if (token == null) return;
+                answer = submit(token, body);
+            }
             if (answer.statusCode() >= 200 && answer.statusCode() < 300) {
                 recent.put(key, System.currentTimeMillis());
                 if (Boolean.parseBoolean(cfg.getProperty("notifications", "true"))) {
@@ -139,9 +207,16 @@ public final class ClereClient implements ClientModInitializer {
         }
     }
 
+    private HttpResponse<String> submit(String token, JsonObject body) throws IOException, InterruptedException {
+        var req = request("/api/raids", token).header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
+        try { return http.send(req, HttpResponse.BodyHandlers.ofString()); }
+        catch (IOException transientError) { return http.send(req, HttpResponse.BodyHandlers.ofString()); }
+    }
+
     private HttpRequest.Builder request(String route, String token) {
         return HttpRequest.newBuilder(URI.create(SITE + route)).timeout(Duration.ofSeconds(12))
-            .header("Authorization", "Bearer " + token).header("User-Agent", "Clere/0.3.1 Minecraft/1.21.11");
+            .header("Authorization", "Bearer " + token).header("User-Agent", "Clere/0.4.0 Minecraft/1.21.11");
     }
 
     private void notifyClient(String note) {

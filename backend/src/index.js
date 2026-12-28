@@ -1,7 +1,7 @@
 import {village} from "./village.js";
 import {geist,pixelifysans} from "./fonts.js";
 import { roster } from "./roster.js";
-import { html, css, script } from "./dashboard.js";
+import { html, css, script, favicon } from "./dashboard.js";
 
 const USERNAME = /^[A-Za-z0-9_]{3,16}$/;
 const RAID = /^[A-Za-z0-9][A-Za-z0-9 .:'’-]{1,79}$/;
@@ -233,11 +233,11 @@ export default {
     try {
       const url=new URL(request.url), path=url.pathname, method=request.method;
       if (method==="GET" && (path==="/" || path==="/admin" || path.startsWith("/player/"))) return asset(html,"text/html; charset=utf-8");
-      if (method==="GET" && ["/geist.woff2","/pixel.woff2","/village.webp"].includes(path)) {
+      if (method==="GET" && ["/geist.woff2","/pixel.woff2","/leaf-village.webp"].includes(path)) {
         const bytes=Uint8Array.from(atob(path==="/geist.woff2"?geist:path==="/pixel.woff2"?pixelifysans:village), c=>c.charCodeAt(0));
-        return new Response(bytes,{headers:{...H,"Content-Type":path==="/village.webp"?"image/webp":"font/woff2","Cache-Control":"public,max-age=86400"}});
+        return new Response(bytes,{headers:{...H,"Content-Type":path==="/leaf-village.webp"?"image/webp":"font/woff2","Cache-Control":"public,max-age=86400"}});
       }
-      if (method==="GET" && path==="/favicon.ico") return new Response(null,{status:204});
+      if (method==="GET" && (path==="/leaf.svg" || path==="/favicon.ico")) return asset(favicon,"image/svg+xml");
       if (method==="GET" && path==="/app.css") return asset(css,"text/css; charset=utf-8");
       if (method==="GET" && path==="/app.js") return asset(script,"text/javascript; charset=utf-8");
       if (method==="GET" && path==="/health") return json({status:"ok",service:"clere",version:"1.1.0"});

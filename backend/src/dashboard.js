@@ -1,6 +1,17 @@
+export const favicon = `<svg xmlns='http://www.w3.org/2000/svg' width='2048' height='2048' viewBox='23 -46 1248 1248'>
+<title>Clere logo</title>
+<path fill='#f1fae8' d='M587.5 54 1032 313V839L587.5 1100 143 839V313Z'/>
+<polygon points='587.5,303.8 819.9,439.0 819.9,713.4 587.5,850.3 355.4,713.4 355.4,439.0' fill='#31934a'/>
+<g id='outline' fill='#073f23'>
+<path d='M 587.5,20 L 1062,295.5 L 1062,614 L 1002.5,649 L 1002.5,331 L 587.5,89.5 L 173,331 L 173,821 L 447,982 L 387.5,1017 L 113.5,856 L 113.5,295.5 Z'/>
+<path d='M 1062,722 L 1062,856 L 587.5,1135 L 459,1059.5 L 518.5,1024.5 L 587.5,1065.5 L 1002.5,821 L 1002.5,756.5 Z'/>
+<path id='diagonal-bar' d='M 278.5,1103.5 L 1180.5,564.5 L 1180.5,629.5 L 333.5,1136 Z'/>
+</g>
+</svg>`;
+
 export const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clere / Guild raids</title><link rel="stylesheet" href="/app.css"><script defer src="/app.js"></script></head>
+<title>Jasmine Dragon · Clere</title><link rel="icon" type="image/svg+xml" href="/leaf.svg"><link rel="stylesheet" href="/app.css"><script defer src="/app.js"></script></head>
 <body>
 <header><a class="brand" href="/" aria-label="Clere guild raids">
 Clere</a>
@@ -34,29 +45,29 @@ export const css = `
 @font-face{font-family:Pixel;src:url(/pixel.woff2);font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{font:14px Geist,system-ui,sans-serif;color:#101014;--ink:#4a50df;--muted:#646473;--line:#efeff4;--shadow:0 10px 28px #2720390d,0 3px 7px #27203909;scroll-padding-top:88px;font-variant-numeric:tabular-nums}
+:root{font:14px Geist,system-ui,sans-serif;color:#0c2015;--ink:#10592f;--muted:#506457;--line:#e5efe5;--shadow:0 10px 28px #113e200d,0 3px 7px #113e2009;scroll-padding-top:88px;font-variant-numeric:tabular-nums}
 body{margin:0;padding:16px 24px 0}
-body:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:clamp(430px,56vh,590px);background:linear-gradient(transparent 20%,white 99%),radial-gradient(#66506126 1px,transparent 1px) 0 0/24px 24px,linear-gradient(100deg,#fff3f5ce 20%,#fffafe52 85%),url(/village.webp) center/cover}
+body:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:clamp(430px,56vh,590px);background:linear-gradient(transparent 20%,white 99%),radial-gradient(#184a2e26 1px,transparent 1px) 0 0/24px 24px,linear-gradient(100deg,#edf9dfce 20%,#e3f3dc52 85%),url(/leaf-village.webp) center/cover}
 a{color:inherit;text-decoration:none}
 nav,footer,.row,.periods,.brand,.item{display:flex;align-items:center}
-header{max-width:1024px;margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 20px 8px 24px;border-radius:16px;background:#ffffffd9;box-shadow:0 8px 32px #37283f16;backdrop-filter:blur(18px);position:sticky;top:16px;z-index:5}
+header{max-width:1024px;margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 20px 8px 24px;border-radius:16px;background:#ffffffd9;box-shadow:0 8px 32px #122b1916;backdrop-filter:blur(18px);position:sticky;top:16px;z-index:5}
 .brand{font:700 21px Pixel,monospace;justify-self:start;gap:8px}
 nav{gap:28px;font-weight:550;color:var(--muted);font-size:13px}
-nav a:first-child{color:#121215}
+nav a:first-child{color:#123f24}
 nav a:hover,.player:hover,footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 #admin-link{justify-self:end;display:flex;align-items:center;gap:8px}
-button,input,.solid{font:600 13px Geist,sans-serif;cursor:pointer;border:none;padding:10px 16px;border-radius:12px;background:#f4f4f7;color:inherit;min-height:38px}
-button:hover{background:#eaeaf4}
+button,input,.solid{font:600 13px Geist,sans-serif;cursor:pointer;border:none;padding:10px 16px;border-radius:12px;background:#eff5ee;color:inherit;min-height:38px}
+button:hover{background:#deeddf}
 button:disabled{opacity:.5}
-.solid{color:white;background:#5865f2;box-shadow:0 5px 12px #555df438;min-height:40px;padding-inline:19px}
-.solid:hover{background:#4650da}
-:focus-visible{outline:3px solid #4851d6;outline-offset:3px}
+.solid{color:white;background:#11562e;box-shadow:0 5px 12px #124b2938;min-height:40px;padding-inline:19px}
+.solid:hover{background:#093f22}
+:focus-visible{outline:3px solid #267643;outline-offset:3px}
 main,footer{max-width:928px;margin:auto}
 .hero{padding:clamp(36px,6vh,78px) 0 18px}
 h1,h2,h3,dd,p,dl{margin:0}
-h1{font:700 clamp(42px,5.7vw,78px)/1.06 Pixel,monospace;letter-spacing:-.025em;margin:4px 0 10px}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;color:#514866}
-#stamp{color:#4f4b5a;font-size:14px}
+h1{color:#083d20;font:700 clamp(42px,5.7vw,78px)/1.06 Pixel,monospace;letter-spacing:-.025em;margin:4px 0 10px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;color:#195631}
+#stamp{color:#294834;font-size:14px}
 dl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
 dl div,#activity,.pair section,#recent,#admin section,dialog,#unlock{border-radius:16px;background:#fff;box-shadow:var(--shadow)}
 dl div{padding:16px 20px;background:#ffffffeb}
@@ -67,13 +78,13 @@ dl div:first-child dd{color:var(--ink)}
 h2{font-size:20px;letter-spacing:-.03em;font-weight:650}
 h3{margin-top:20px}
 .row,footer{justify-content:space-between;gap:10px}
-.periods{background:#f4f4f7;border-radius:12px;padding:3px}
+.periods{background:#eff5ee;border-radius:12px;padding:3px}
 .periods button{font-size:12px;min-height:30px;padding:6px 12px;border-radius:9px}
-[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 2px 6px #27203917}
+[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 2px 6px #113e2017}
 #plot{margin:16px 0 6px}
 #plot svg{display:block;width:100%;overflow:visible}
-#plot text{font:12px Geist;fill:#676776}
-#plot rect:hover,#plot rect:focus{fill:#454ae0}
+#plot text{font:12px Geist;fill:#4a6253}
+#plot rect:hover,#plot rect:focus{fill:#073e21}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
 .pair section{min-width:0}
 #ranking,#breakdown,#history{margin-top:12px;max-height:240px;overflow:auto;scrollbar-width:thin}
@@ -83,13 +94,13 @@ h3{margin-top:20px}
 .item>:last-child{margin-left:auto;text-align:right}
 .player,.item b{font-weight:600}
 .bar{flex:1;min-width:0}
-progress{display:block;appearance:none;width:100%;height:6px;margin-top:5px;border:none;border-radius:6px;overflow:hidden;background:#f3f2fb}
-progress::-webkit-progress-bar{background:#f3f2fb}
-progress::-webkit-progress-value{background:linear-gradient(90deg,#606af7,#a29afb);border-radius:6px}
-#breakdown progress::-webkit-progress-value{background:linear-gradient(90deg,#b178ec,#efabd6)}
-progress::-moz-progress-bar{background:#7579ec}
+progress{display:block;appearance:none;width:100%;height:6px;margin-top:5px;border:none;border-radius:6px;overflow:hidden;background:#e9f3e8}
+progress::-webkit-progress-bar{background:#e9f3e8}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#125631,#75b945);border-radius:6px}
+#breakdown progress::-webkit-progress-value{background:linear-gradient(90deg,#336327,#aaca59)}
+progress::-moz-progress-bar{background:#257038}
 .empty{color:var(--muted);padding:34px 8px;text-align:center;font-size:13px}
-#plot .empty{background:linear-gradient(180deg,#fff,#f7f6ff);border-radius:12px;padding:48px 8px}
+#plot .empty{background:linear-gradient(180deg,#fff,#f1f8ee);border-radius:12px;padding:48px 8px}
 #unlock{max-width:440px;margin-top:20px}
 #unlock label{display:block;margin-bottom:8px}
 input{font-weight:400;min-width:0;flex:1;cursor:text}
@@ -97,7 +108,7 @@ input{font-weight:400;min-width:0;flex:1;cursor:text}
 footer{padding:20px 0}
 footer a{margin-right:auto}
 dialog{width:min(92vw,560px);border:0;max-height:80vh}
-dialog::backdrop{background:#1a163c50;backdrop-filter:blur(4px)}
+dialog::backdrop{background:#0b2d1950;backdrop-filter:blur(4px)}
 dialog form{float:right}
 #roster{line-height:2;margin-top:16px}
 #admin p,dialog p{margin-top:6px}
@@ -108,6 +119,8 @@ dialog form{float:right}
 }
 @media(max-width:760px){
 body{padding:12px}
+.hero>div:first-child{text-shadow:0 0 12px #f3ffe6,0 0 5px #f3ffe6}
+body:before{background-position:center,0 0,center,32% center}
 header{top:8px;padding:8px 12px;grid-template-columns:1fr auto;gap:10px}
 nav{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:6px;font-size:12px;padding:0 3px 6px}
 .hero{padding:36px 0 14px}
@@ -202,13 +215,13 @@ function dashboard() {
       svg.append(n);
       return n;
     }
-    const gradient=draw("linearGradient",{id:"violet",x1:"0%",x2:"0%",y1:"0%",y2:"100%"});
-    gradient.append(draw("stop",{offset:"0%","stop-color":"#636bf5"}),draw("stop",{offset:"100%","stop-color":"#c6bcfc"}));
+    const gradient=draw("linearGradient",{id:"leaf",x1:"0%",x2:"0%",y1:"0%",y2:"100%"});
+    gradient.append(draw("stop",{offset:"0%","stop-color":"#0e582b"}),draw("stop",{offset:"100%","stop-color":"#9acb69"}));
     const peak=Math.max(...values),tick=Math.ceil(peak/4);
     const left=42, stride=(width-left)/values.length;
     for(let i=0;i<=4;i++){
       const y=height*(1-i/4)+8;
-      draw("line",{x1:left,y1:y,x2:width,y2:y,stroke:"#e9e7f4","stroke-dasharray":"4 4"});
+      draw("line",{x1:left,y1:y,x2:width,y2:y,stroke:"#dfeadd","stroke-dasharray":"4 4"});
       draw("text",{x:0,y:y+4},fmt(i*tick));
     }
     values.forEach((n,i)=>{
@@ -216,7 +229,7 @@ function dashboard() {
       const h=n*height/(4*tick),w=Math.min(54,stride*.76);
       const from=start+i*step,to=Math.min(end,from+step-1);
       const title=label(from)+(from===to?"":" – "+label(to))+" · "+fmt(n)+(n===1?" raid":" raids");
-      const rect=draw("rect",{x:left+(i+.5)*stride-w/2,y:height+8-h,width:w,height:h,rx:Math.min(6,w/3),fill:"url(#violet)",tabindex:0,"aria-label":title});
+      const rect=draw("rect",{x:left+(i+.5)*stride-w/2,y:height+8-h,width:w,height:h,rx:Math.min(6,w/3),fill:"url(#leaf)",tabindex:0,"aria-label":title});
       rect.append(draw("title",{},title));
       const initial=$("peak").textContent;
       rect.onfocus=rect.onmouseenter=()=>{$("peak").textContent=title;};
